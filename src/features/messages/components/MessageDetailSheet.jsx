@@ -34,12 +34,12 @@ export function MessageDetailSheet({ message, open, onClose }) {
       title={message.subject || '(No subject)'}
       subtitle={`From ${message.name}`}
       footer={
-        <div className="flex items-center justify-between gap-3">
-          <Button variant="secondary" onClick={onClose}>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <Button variant="secondary" onClick={onClose} className="w-full sm:w-auto">
             Close
           </Button>
-          <a href={mailtoHref}>
-            <Button>
+          <a href={mailtoHref} className="w-full sm:w-auto">
+            <Button fullWidth>
               <Mail className="h-4 w-4" aria-hidden="true" />
               Reply via email
             </Button>

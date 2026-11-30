@@ -58,14 +58,15 @@ export function VisitorJourneySheet({ visitorId, open, onClose }) {
         subtitle={visitorId ? `ID: ${visitorId}` : undefined}
         footer={
           visitor ? (
-            <div className="flex items-center justify-between gap-3">
-              <Button variant="secondary" onClick={onClose}>
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <Button variant="secondary" onClick={onClose} className="w-full sm:w-auto">
                 Close
               </Button>
               <Button
                 variant="danger"
                 onClick={() => setConfirmDeleteOpen(true)}
                 disabled={deleteMutation.isPending}
+                className="w-full sm:w-auto"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                 Delete visitor data

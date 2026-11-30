@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
- * Accessible centered modal dialog.
+ * Accessible centered modal dialog rendered in a document.body portal.
  */
 export function Modal({ open, onClose, title, description, children, className }) {
   useEffect(() => {
@@ -12,24 +13,28 @@ export function Modal({ open, onClose, title, description, children, className }
       if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', handleKey);
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', handleKey);
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-label={title || 'Dialog'}
     >
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+        className="fixed inset-0 bg-black/55 backdrop-blur-xs"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -55,6 +60,7 @@ export function Modal({ open, onClose, title, description, children, className }
         </div>
         <div className="mt-4">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

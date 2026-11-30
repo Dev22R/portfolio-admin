@@ -46,7 +46,7 @@ export function EmailDetailSheet({ emailId, open, onClose }) {
       subtitle={item?.toEmail ? `To: ${item.toEmail}` : undefined}
       footer={
         <div className="flex justify-end">
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose} className="w-full sm:w-auto">
             Close
           </Button>
         </div>

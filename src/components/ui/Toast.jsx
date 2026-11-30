@@ -51,7 +51,7 @@ export function ToastProvider({ children }) {
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="pointer-events-none fixed inset-x-0 top-3 z-[60] flex flex-col items-center gap-2 px-3 sm:inset-x-auto sm:top-4 sm:right-4 sm:items-end"
+        className="pointer-events-none fixed inset-x-0 top-3 z-[80] flex flex-col items-center gap-2 px-3 sm:inset-x-auto sm:top-4 sm:right-4 sm:items-end"
       >
         {toasts.map((toast) => {
           const Icon = ICONS[toast.variant] || Info;
