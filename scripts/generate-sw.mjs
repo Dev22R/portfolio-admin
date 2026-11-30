@@ -89,7 +89,15 @@ if (hasConfig) {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification?.data?.url || '/messages';
+  const rawUrl = event.notification?.data?.url || '/messages';
+  let targetPath = '/messages';
+  try {
+    const parsed = new URL(rawUrl, self.location.origin);
+    targetPath = (parsed.pathname + parsed.search + parsed.hash) || '/messages';
+  } catch {
+    targetPath = '/messages';
+  }
+  const targetUrl = new URL(targetPath, self.location.origin).href;
 
   event.waitUntil(
     self.clients

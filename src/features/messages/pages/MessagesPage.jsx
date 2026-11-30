@@ -63,8 +63,8 @@ export function MessagesPage() {
   const items = useMemo(() => messagesQuery.data?.data || [], [messagesQuery.data]);
   const pagination = messagesQuery.data?.pagination || { page: 1, totalPages: 1, total: 0 };
 
-  // Resolve selected message from click state or ?selected=<id> query param
-  const selectedIdParam = searchParams.get('selected');
+  // Resolve selected message from click state or ?selected=<id> / ?highlight=<id> query param
+  const selectedIdParam = searchParams.get('selected') || searchParams.get('highlight');
   const activeMessage = useMemo(() => {
     if (selectedMessage) return selectedMessage;
     if (selectedIdParam && items.length > 0) {
@@ -89,6 +89,7 @@ export function MessagesPage() {
     setSelectedMessage(null);
     if (selectedIdParam) {
       searchParams.delete('selected');
+      searchParams.delete('highlight');
       setSearchParams(searchParams, { replace: true });
     }
   };
