@@ -66,6 +66,26 @@ if (hasConfig) {
   // Render notifications from the DATA payload so we control title, tag stacking, and click URL.
   messaging.onBackgroundMessage((payload) => {
     const data = payload?.data || {};
+
+    // Broadcast messages_changed to any open admin tabs so unread badges stay in sync.
+    if (data.type === 'messages_changed') {
+      self.clients
+        .matchAll({ type: 'window', includeUncontrolled: true })
+        .then((clients) => {
+          for (const client of clients) {
+            client.postMessage({
+              type: 'MESSAGES_CHANGED',
+              unreadCount: data.unreadCount,
+            });
+          }
+        });
+
+      // In silent mode, title/body are omitted — do not show a notification.
+      if (!data.title || !data.body) {
+        return;
+      }
+    }
+
     const rawTitle = data.title || 'New message';
     const title = rawTitle.includes('Devendra Mukati')
       ? rawTitle

@@ -23,4 +23,54 @@ export const messagesApi = {
       method: 'GET',
     });
   },
+
+  /**
+   * @param {string} id
+   */
+  markRead(id) {
+    return apiRequest(`/admin/messages/read?id=${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+    });
+  },
+
+  /**
+   * @param {string[]} ids
+   */
+  markManyRead(ids) {
+    return apiRequest('/admin/messages/read/bulk', {
+      method: 'PATCH',
+      body: JSON.stringify({ ids }),
+    });
+  },
+
+  markAllRead() {
+    return apiRequest('/admin/messages/read/all', {
+      method: 'PATCH',
+    });
+  },
+
+  /**
+   * @param {string} id
+   */
+  deleteOne(id) {
+    return apiRequest(`/admin/messages?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  /**
+   * @param {string[]} ids
+   */
+  deleteMany(ids) {
+    return apiRequest('/admin/messages/delete/bulk', {
+      method: 'POST',
+      body: JSON.stringify({ ids }),
+    });
+  },
+
+  deleteAll() {
+    return apiRequest('/admin/messages/all?confirm=DELETE_ALL', {
+      method: 'DELETE',
+    });
+  },
 };

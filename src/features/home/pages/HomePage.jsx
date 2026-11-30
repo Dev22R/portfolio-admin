@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { analyticsApi } from '@/features/analytics/api/analyticsApi';
 import { messagesApi } from '@/features/messages/api/messagesApi';
+import { extractUnreadCount } from '@/features/messages/hooks/useMessages';
 import { emailsApi } from '@/features/emails/api/emailsApi';
 import { StatusCard } from '../components/StatusCard';
 import { Card, CardContent, CardHeader, CardTitle, StatCard } from '@/components/ui/Card';
@@ -76,7 +77,7 @@ export function HomePage() {
     periodData.uniqueVisitors ?? periodData.visitors ?? overviewQuery.data?.uniqueVisitors ?? 0;
   const pageviewsVal =
     periodData.totalPageviews ?? periodData.pageviews ?? overviewQuery.data?.totalPageviews ?? 0;
-  const newMsgCount = newMessagesCountQuery.data?.pagination?.total ?? 0;
+  const newMsgCount = extractUnreadCount(newMessagesCountQuery.data);
 
   const recentMessages = messagesQuery.data?.data || [];
   const emailProblems = (emailsQuery.data?.data || [])

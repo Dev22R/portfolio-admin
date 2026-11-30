@@ -14,6 +14,7 @@ import { useTheme } from '@/app/ThemeContext';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { statusApi } from '@/features/home/api/statusApi';
 import { messagesApi } from '@/features/messages/api/messagesApi';
+import { extractUnreadCount } from '@/features/messages/hooks/useMessages';
 import {
   useEnablePushMutation,
   useForegroundPushListener,
@@ -66,7 +67,7 @@ export function AppLayout() {
     enabled: isAuthenticated,
     staleTime: 30_000,
   });
-  const unreadCount = unreadQuery.data?.pagination?.total ?? 0;
+  const unreadCount = extractUnreadCount(unreadQuery.data);
 
   const statusQuery = useQuery({
     queryKey: ['status'],

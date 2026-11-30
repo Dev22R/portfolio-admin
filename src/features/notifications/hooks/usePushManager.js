@@ -10,6 +10,7 @@ import {
 } from '@/lib/firebase';
 import { useToast } from '@/components/ui/Toast';
 import { notificationsApi } from '../api/notificationsApi';
+import { isRecentLocalMessageAction } from '@/features/messages/hooks/useMessages';
 
 export const DEVICES_QUERY_KEY = ['notifications', 'devices'];
 
@@ -146,8 +147,9 @@ export function useSendTestPushMutation() {
 }
 
 /**
- * Listens to foreground FCM messages when authenticated, shows an in-app toast
- * with a "View" button, and invalidates messages queries.
+ * Listens to foreground FCM messages and SW broadcasts when authenticated,
+ * updates unread badge/tab title immediately, shows an in-app toast when appropriate,
+ * and invalidates messages queries.
  */
 export function useForegroundPushListener(isAuthenticated) {
   const qc = useQueryClient();
@@ -159,9 +161,48 @@ export function useForegroundPushListener(isAuthenticated) {
     let unsubscribe = () => {};
     let active = true;
 
+    const syncUnreadCount = (rawCount) => {
+      const parsed = Number(rawCount);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        qc.setQueryData(['messages', 'unread-count'], (old) => ({
+          ...(old || {}),
+          meta: { ...(old?.meta || {}), unreadCount: parsed },
+          pagination: { ...(old?.pagination || {}), total: parsed },
+        }));
+      }
+      qc.invalidateQueries({ queryKey: ['messages'] });
+    };
+
+    const onSwMessage = (event) => {
+      if (event?.data?.type === 'MESSAGES_CHANGED') {
+        syncUnreadCount(event.data.unreadCount);
+      }
+    };
+
+    if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener('message', onSwMessage);
+    }
+
     subscribeForegroundPush((payload) => {
       if (!active) return;
       const data = payload?.data || {};
+
+      if (data.type === 'messages_changed') {
+        syncUnreadCount(data.unreadCount);
+        // Suppress duplicate toast on the acting device (5s window) and in silent mode
+        if (!isRecentLocalMessageAction() && data.title && data.body) {
+          showToast({
+            title: data.title,
+            description: data.body,
+            variant: 'info',
+            actionLabel: 'View',
+            onAction: () => navigate('/messages'),
+            duration: 5000,
+          });
+        }
+        return;
+      }
+
       const senderName = data.senderName || data.name || '';
       const title = senderName ? `New message from ${senderName}` : data.title || 'New message';
       const body = data.body || 'Tap View to open your inbox.';
@@ -186,6 +227,9 @@ export function useForegroundPushListener(isAuthenticated) {
     return () => {
       active = false;
       unsubscribe();
+      if (typeof navigator !== 'undefined' && navigator.serviceWorker) {
+        navigator.serviceWorker.removeEventListener('message', onSwMessage);
+      }
     };
   }, [isAuthenticated, navigate, qc, showToast]);
 }
